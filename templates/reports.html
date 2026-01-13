@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold">Отчёты</div>
+        <div class="small text-body-secondary">Баланс и отчёт о прибылях и убытках за выбранный период</div>
+
+        <hr class="my-3">
+
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            <label class="form-label">{{ form.date_from.label.text }}</label>
+            {{ form.date_from(class="form-control") }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ form.date_to.label.text }}</label>
+            {{ form.date_to(class="form-control") }}
+          </div>
+          <button class="btn btn-primary w-100" type="submit">
+            <i class="bi bi-file-earmark-bar-graph me-1"></i>{{ form.submit.label.text }}
+          </button>
+        </form>
+
+        {% if report %}
+          <hr class="my-3">
+          <div class="d-grid gap-2">
+            <a class="btn btn-outline-secondary"
+               href="{{ url_for('main.reports_export_csv',
+                 from=form.date_from.data.strftime('%Y-%m-%d'),
+                 to=form.date_to.data.strftime('%Y-%m-%d')) }}">
+              <i class="bi bi-filetype-csv me-1"></i>Экспорт в CSV
+            </a>
+            <a class="btn btn-outline-secondary"
+               href="{{ url_for('main.reports_export_pdf',
+                 from=form.date_from.data.strftime('%Y-%m-%d'),
+                 to=form.date_to.data.strftime('%Y-%m-%d')) }}">
+              <i class="bi bi-file-earmark-pdf me-1"></i>Экспорт в PDF
+            </a>
+          </div>
+        {% endif %}
+
+        <hr class="my-3">
+
+        <div class="small text-body-secondary">
+          Отчёты формируются автоматически на основе данных бухгалтерского журнала.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    {% if report %}
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="small text-body-secondary">Доходы</div>
+              <div class="h3 mb-0">{{ "%.2f"|format(report.pnl.income) }}</div>
+              <div class="small text-body-secondary mt-1">Кредит 90.*</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="small text-body-secondary">Расходы</div>
+              <div class="h3 mb-0">{{ "%.2f"|format(report.pnl.expense) }}</div>
+              <div class="small text-body-secondary mt-1">Дебет 26/20/44/91</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="small text-body-secondary">Прибыль</div>
+              <div class="h3 mb-0">{{ "%.2f"|format(report.pnl.profit) }}</div>
+              <div class="small text-body-secondary mt-1">Отчёт о финансовых результатах</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <div class="fw-semibold">Бухгалтерский баланс</div>
+              <div class="small text-body-secondary">
+                Сформирован на основании бухгалтерских проводок за выбранный период
+              </div>
+            </div>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis">Доступно для экспорта</span>
+          </div>
+
+          <hr class="my-3">
+
+          <div class="row g-3">
+            <div class="col-12 col-lg-6">
+              <div class="fw-semibold mb-2">Активы</div>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Счёт</th>
+                      <th>Наименование</th>
+                      <th class="text-end">Сумма</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for acc, amt in report.balance.assets.items()|sort %}
+                      <tr>
+                        <td class="fw-semibold">{{ acc }}</td>
+                        <td class="text-body-secondary">{{ accounts_map.get(acc, "—") }}</td>
+                        <td class="text-end fw-semibold">{{ "%.2f"|format(amt) }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+              <div class="fw-semibold mb-2">Пассивы и капитал</div>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Счёт</th>
+                      <th>Наименование</th>
+                      <th class="text-end">Сумма</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for acc, amt in report.balance.liabilities.items()|sort %}
+                      <tr>
+                        <td class="fw-semibold">{{ acc }}</td>
+                        <td class="text-body-secondary">{{ accounts_map.get(acc, "—") }}</td>
+                        <td class="text-end fw-semibold">{{ "%.2f"|format(amt) }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-3">
+          <div class="small text-body-secondary">
+            Баланс и финансовые показатели согласованы с данными бухгалтерского журнала.
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-bar-chart"></i></div>
+            <div class="fw-semibold">Отчёт не сформирован</div>
+            <div class="small text-body-secondary">
+              Выберите период и сформируйте отчёт для просмотра и экспорта.
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

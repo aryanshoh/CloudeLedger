@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3">
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">Cash balance</div>
+          <span class="badge text-bg-primary">Live</span>
+        </div>
+        <div class="display-6 fw-semibold mt-2">{{ "%.2f"|format(kpi.cash) }}</div>
+        <div class="small text-body-secondary">Account 51 · Bank</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">Income (month)</div>
+          <span class="badge text-bg-success">+{{ "%.0f"|format(kpi.income) }}</span>
+        </div>
+        <div class="display-6 fw-semibold mt-2">{{ "%.2f"|format(kpi.income) }}</div>
+        <div class="small text-body-secondary">Credit 90.*</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">Expense (month)</div>
+          <span class="badge text-bg-warning">-{{ "%.0f"|format(kpi.expense) }}</span>
+        </div>
+        <div class="display-6 fw-semibold mt-2">{{ "%.2f"|format(kpi.expense) }}</div>
+        <div class="small text-body-secondary">Debit 26/20/44/91</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">Ops (month)</div>
+          <span class="badge text-bg-secondary">Posted</span>
+        </div>
+        <div class="display-6 fw-semibold mt-2">{{ kpi.ops_month }}</div>
+        <div class="small text-body-secondary">Journal entries</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div>
+            <div class="fw-semibold">Income vs Expense</div>
+            <div class="small text-body-secondary">Last 6 months</div>
+          </div>
+          <span class="badge bg-secondary-subtle text-secondary-emphasis">Cloud Sync: Enabled</span>
+        </div>
+        <canvas id="kpiChart" height="110"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold">Quick actions</div>
+        <div class="small text-body-secondary mb-3">Most used flows for accounting</div>
+
+        <div class="d-grid gap-2">
+          <a class="btn btn-primary" href="{{ url_for('main.import_statement') }}">
+            <i class="bi bi-cloud-arrow-up me-1"></i>Import statement
+          </a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('main.ledger') }}">
+            <i class="bi bi-journal-text me-1"></i>Open ledger
+          </a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('main.reports') }}">
+            <i class="bi bi-file-earmark-bar-graph me-1"></i>Generate reports
+          </a>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-flex justify-content-between small">
+          <div class="text-body-secondary">Imported lines (60d)</div>
+          <div class="fw-semibold">{{ kpi.imported_lines }}</div>
+        </div>
+        <div class="d-flex justify-content-between small mt-1">
+          <div class="text-body-secondary">Last sync</div>
+          <div class="fw-semibold">{{ cloud_sync.last_sync.strftime("%Y-%m-%d %H:%M UTC") }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-body">
+        <div class="fw-semibold">Cloud Status</div>
+        <div class="small text-body-secondary mb-2">eu-central · VPS · DB connected</div>
+
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="small">Service</span>
+          <span class="badge text-bg-success">Online</span>
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-2">
+          <span class="small">Database</span>
+          <span class="badge text-bg-success">Connected</span>
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-2">
+          <span class="small">Version</span>
+          <span class="badge text-bg-secondary">{{ app_version }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.__CHART_POINTS__ = {{ chart_points|tojson }};
+</script>
+
+{% endblock %}

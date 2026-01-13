@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="fw-semibold">Импорт банковской выписки</div>
+            <div class="small text-body-secondary">
+              Загрузка → предпросмотр → авто-классификация → подтверждение → журнал
+            </div>
+          </div>
+          <span class="badge bg-secondary-subtle text-secondary-emphasis">CSRF-защита</span>
+        </div>
+
+        <hr class="my-3">
+
+        <form method="post" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            <label class="form-label">{{ form.file.label.text }}</label>
+            {{ form.file(class="form-control") }}
+            {% for e in form.file.errors %}
+              <div class="text-danger small">{{ e }}</div>
+            {% endfor %}
+            <div class="form-text">
+              Ожидаемые колонки для CSV:
+              <code>date, amount, description, counterparty</code>.
+              Заголовки XLSX аналогичны.
+            </div>
+          </div>
+
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-upload me-1"></i>{{ form.submit.label.text }}
+          </button>
+          <a class="btn btn-outline-secondary ms-2" href="{{ url_for('main.ledger') }}">
+            <i class="bi bi-journal-text me-1"></i>Журнал
+          </a>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-body">
+        <div class="fw-semibold">Автоматическая классификация</div>
+        <div class="small text-body-secondary">
+          Правила сопоставляются по тексту (подстрока) и приоритету.
+          Если совпадение не найдено, применяется эвристика (доход / расход).
+        </div>
+        <div class="mt-2 small text-body-secondary">
+          Примеры:
+          <span class="badge text-bg-light">STRIPE</span> → 51/90.01,
+          <span class="badge text-bg-light">RENT</span> → 26/51,
+          <span class="badge text-bg-light">TAX</span> → 68/51.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold">Последние импорты</div>
+        <div class="small text-body-secondary mb-3">
+          Последние 10 выписок для текущей организации
+        </div>
+
+        {% if statements %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Имя файла</th>
+                  <th>Загружено</th>
+                  <th>Статус</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in statements %}
+                  <tr>
+                    <td class="text-body-secondary">#{{ s.id }}</td>
+                    <td class="fw-semibold">{{ s.filename }}</td>
+                    <td class="text-body-secondary">
+                      {{ s.uploaded_at.strftime("%Y-%m-%d %H:%M") }}
+                    </td>
+                    <td>
+                      {% if s.status == 'review' %}
+                        <span class="badge text-bg-warning">Проверка</span>
+                      {% else %}
+                        <span class="badge text-bg-success">Проведено</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      <a class="btn btn-sm btn-outline-secondary"
+                         href="{{ url_for('main.import_review', statement_id=s.id) }}">
+                        <i class="bi bi-eye me-1"></i>Открыть
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="bi bi-cloud-upload"></i>
+            </div>
+            <div class="fw-semibold">Выписки отсутствуют</div>
+            <div class="small text-body-secondary">
+              Загрузите CSV/XLSX или выполните
+              <code>flask seed demo</code> для демонстрационных данных.
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

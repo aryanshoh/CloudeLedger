@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="fw-semibold">Организация</div>
+            <div class="small text-body-secondary">Симуляция облачной мульти-аккаунтности (фильтр по org_id)</div>
+          </div>
+          <span class="badge bg-primary-subtle text-primary-emphasis">Мульти-tenant (MVP)</span>
+        </div>
+
+        <hr class="my-3">
+
+        <form method="post" class="row g-2 align-items-end">
+          {{ form.hidden_tag() }}
+          <div class="col-12">
+            <label class="form-label">{{ form.org_id.label.text }}</label>
+            {{ form.org_id(class="form-select") }}
+            <div class="form-text">Администратор может переключаться между организациями. Для не-админов доступ ограничен своей организацией.</div>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-arrow-repeat me-1"></i>{{ form.submit.label.text }}
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-3">
+
+        <div class="d-flex justify-content-between small">
+          <div class="text-body-secondary">Текущий org_id</div>
+          <div class="fw-semibold">{{ current_org.id if current_org else "—" }}</div>
+        </div>
+        <div class="d-flex justify-content-between small mt-1">
+          <div class="text-body-secondary">Тариф</div>
+          <div class="fw-semibold">
+            <span class="badge {{ 'text-bg-warning' if current_org and current_org.plan=='Pro' else 'text-bg-secondary' }}">{{ current_org.plan if current_org else "—" }}</span>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between small mt-1">
+          <div class="text-body-secondary">Регион облака</div>
+          <div class="fw-semibold">{{ app_region }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold">Доступные организации</div>
+        <div class="small text-body-secondary mb-3"></div>
+
+        {% if orgs %}
+          <div class="list-group list-group-flush">
+            {% for o in orgs %}
+              <div class="list-group-item d-flex align-items-center justify-content-between">
+                <div>
+                  <div class="fw-semibold">{{ o.name }}</div>
+                  <div class="small text-body-secondary">org#{{ o.id }} · создано {{ o.created_at.strftime("%Y-%m-%d") }}</div>
+                </div>
+                <div class="text-end">
+                  <span class="badge {{ 'text-bg-warning' if o.plan=='Pro' else 'text-bg-secondary' }}">{{ o.plan }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-body-secondary">Организаций пока нет. Выполните <code>flask seed-demo</code>.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-body">
+        <div class="fw-semibold">Зачем это нужно</div>
+        <div class="small text-body-secondary">
+          Это делает CloudLedger похожим на настоящий облачный кабинет: «текущая организация» хранится в сессии, а все данные фильтруются по org_id.
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

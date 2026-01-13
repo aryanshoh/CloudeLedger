@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3">
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">Остаток денежных средств</div>
+          <span class="badge text-bg-primary">В реальном времени</span>
+        </div>
+        <div class="display-6 fw-semibold mt-2">{{ "%.2f"|format(kpi.cash) }}</div>
+        <div class="small text-body-secondary">Счёт 51 · Банк</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">Доход (за месяц)</div>
+          <span class="badge text-bg-success">+{{ "%.0f"|format(kpi.income) }}</span>
+        </div>
+        <div class="display-6 fw-semibold mt-2">{{ "%.2f"|format(kpi.income) }}</div>
+        <div class="small text-body-secondary">Кредит 90.*</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">Расход (за месяц)</div>
+          <span class="badge text-bg-warning">-{{ "%.0f"|format(kpi.expense) }}</span>
+        </div>
+        <div class="display-6 fw-semibold mt-2">{{ "%.2f"|format(kpi.expense) }}</div>
+        <div class="small text-body-secondary">Дебет 26/20/44/91</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">Операции (за месяц)</div>
+          <span class="badge text-bg-secondary">Проведено</span>
+        </div>
+        <div class="display-6 fw-semibold mt-2">{{ kpi.ops_month }}</div>
+        <div class="small text-body-secondary">Проводки</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div>
+            <div class="fw-semibold">Доходы и расходы</div>
+            <div class="small text-body-secondary">Последние 6 месяцев</div>
+          </div>
+          <span class="badge bg-secondary-subtle text-secondary-emphasis">Синхронизация с облаком: включена</span>
+        </div>
+        <canvas id="kpiChart" height="110"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold">Быстрые действия</div>
+        <div class="small text-body-secondary mb-3">Частые сценарии для бухучёта</div>
+
+        <div class="d-grid gap-2">
+          <a class="btn btn-primary" href="{{ url_for('main.import_statement') }}">
+            <i class="bi bi-cloud-arrow-up me-1"></i>Импорт выписки
+          </a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('main.ledger') }}">
+            <i class="bi bi-journal-text me-1"></i>Открыть журнал
+          </a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('main.reports') }}">
+            <i class="bi bi-file-earmark-bar-graph me-1"></i>Сформировать отчёты
+          </a>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-flex justify-content-between small">
+          <div class="text-body-secondary">Импортировано строк (60 дн.)</div>
+          <div class="fw-semibold">{{ kpi.imported_lines }}</div>
+        </div>
+        <div class="d-flex justify-content-between small mt-1">
+          <div class="text-body-secondary">Последняя синхронизация</div>
+          <div class="fw-semibold">{{ cloud_sync.last_sync.strftime("%Y-%m-%d %H:%M UTC") }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-body">
+        <div class="fw-semibold">Статус облака</div>
+        <div class="small text-body-secondary mb-2">eu-central · VPS · БД подключена</div>
+
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="small">Сервис</span>
+          <span class="badge text-bg-success">Онлайн</span>
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-2">
+          <span class="small">База данных</span>
+          <span class="badge text-bg-success">Подключена</span>
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-2">
+          <span class="small">Версия</span>
+          <span class="badge text-bg-secondary">{{ app_version }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.__CHART_POINTS__ = {{ chart_points|tojson }};
+</script>
+
+{% endblock %}

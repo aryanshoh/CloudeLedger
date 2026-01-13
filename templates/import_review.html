@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <div class="fw-semibold">Проверка импорта</div>
+        <div class="small text-body-secondary">
+          Выписка №{{ statement.id }} · {{ statement.filename }} · загружено {{ statement.uploaded_at.strftime("%Y-%m-%d %H:%M") }}
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        {% if pending_count > 0 %}
+          <form method="post" action="{{ url_for('main.import_confirm_all', statement_id=statement.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-success" type="submit">
+              <i class="bi bi-check2-all me-1"></i>Подтвердить все ожидающие ({{ pending_count }})
+            </button>
+          </form>
+        {% endif %}
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.import_statement') }}">
+          <i class="bi bi-arrow-left me-1"></i>Назад
+        </a>
+      </div>
+    </div>
+
+    <hr class="my-3">
+
+    <ul class="nav nav-pills gap-2 mb-3">
+      <li class="nav-item">
+        <a class="nav-link {% if status_filter=='pending' %}active{% endif %}" href="{{ url_for('main.import_review', statement_id=statement.id, status='pending') }}">
+          Ожидают
+          <span class="badge bg-light text-dark ms-1">{{ pending_count }}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if status_filter=='confirmed' %}active{% endif %}" href="{{ url_for('main.import_review', statement_id=statement.id, status='confirmed') }}">Подтверждённые</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if status_filter=='rejected' %}active{% endif %}" href="{{ url_for('main.import_review', statement_id=statement.id, status='rejected') }}">Отклонённые</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if status_filter=='all' %}active{% endif %}" href="{{ url_for('main.import_review', statement_id=statement.id, status='all') }}">Все</a>
+      </li>
+    </ul>
+
+    {% if lines %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width:110px;">Дата</th>
+              <th>Описание</th>
+              <th class="text-end" style="width:120px;">Сумма</th>
+              <th style="width:220px;">Предложенная проводка</th>
+              <th style="width:160px;">Категория</th>
+              <th style="width:120px;">Статус</th>
+              <th style="width:220px;" class="text-end"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in lines %}
+              <tr>
+                <td class="text-body-secondary">{{ l.date.strftime("%Y-%m-%d") }}</td>
+                <td>
+                  <div class="fw-semibold">{{ l.counterparty_name or "—" }}</div>
+                  <div class="small text-body-secondary text-truncate" style="max-width:540px;">{{ l.description }}</div>
+                </td>
+                <td class="text-end">
+                  {% if l.amount >= 0 %}
+                    <span class="text-success fw-semibold">+{{ "%.2f"|format(l.amount) }}</span>
+                  {% else %}
+                    <span class="text-danger fw-semibold">{{ "%.2f"|format(l.amount) }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="small">
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">Д {{ l.proposed_debit or "—" }}</span>
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">К {{ l.proposed_credit or "—" }}</span>
+                  </div>
+                  <div class="small text-body-secondary mt-1">
+                    {{ accounts_map.get(l.proposed_debit, "—") }} → {{ accounts_map.get(l.proposed_credit, "—") }}
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-primary-subtle text-primary-emphasis">{{ l.proposed_category or "—" }}</span>
+                </td>
+                <td>
+                  {% if l.status=='pending' %}
+                    <span class="badge text-bg-warning">Ожидает</span>
+                  {% elif l.status=='confirmed' %}
+                    <span class="badge text-bg-success">Подтверждено</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">Отклонено</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.import_line_edit', line_id=l.id) }}">
+                    <i class="bi bi-pencil me-1"></i>Изменить
+                  </a>
+
+                  {% if l.status=='pending' %}
+                    <form method="post" action="{{ url_for('main.import_line_confirm', line_id=l.id) }}" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-check2 me-1"></i>Подтвердить</button>
+                    </form>
+                    <form method="post" action="{{ url_for('main.import_line_reject', line_id=l.id) }}" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-x me-1"></i>Отклонить</button>
+                    </form>
+                  {% else %}
+                    <span class="badge bg-light text-dark">Заблокировано</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="small text-body-secondary mt-3">
+        Подтверждённые строки превращаются в «проводки» (двойная запись) и отображаются в Журнале и Отчётах.
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-inboxes"></i></div>
+        <div class="fw-semibold">В этом фильтре нет строк</div>
+        <div class="small text-body-secondary">Переключите вкладки фильтра, чтобы увидеть ожидающие/подтверждённые/отклонённые строки.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

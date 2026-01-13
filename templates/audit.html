@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <div class="fw-semibold">Audit Log</div>
+        <div class="small text-body-secondary">Who · What · When · Which org · Which object</div>
+      </div>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis">Admin only</span>
+    </div>
+
+    <hr class="my-3">
+
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width:170px;">At (UTC)</th>
+              <th style="width:220px;">User</th>
+              <th>Action</th>
+              <th style="width:150px;">Entity</th>
+              <th style="width:120px;">Entity ID</th>
+              <th style="width:110px;">Org</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for al, email in rows %}
+              <tr>
+                <td class="text-body-secondary">{{ al.at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+                <td>
+                  <div class="fw-semibold">{{ email or "system" }}</div>
+                  <div class="small text-body-secondary">user#{{ al.user_id or "—" }}</div>
+                </td>
+                <td><span class="badge bg-primary-subtle text-primary-emphasis">{{ al.action }}</span></td>
+                <td class="text-body-secondary">{{ al.entity or "—" }}</td>
+                <td class="text-body-secondary">{{ al.entity_id or "—" }}</td>
+                <td><span class="badge text-bg-secondary">org#{{ al.org_id }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="small text-body-secondary mt-3">
+        Showing up to 200 latest events. Each important action writes a record: import, confirm, report export, org switch, auth.
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-shield"></i></div>
+        <div class="fw-semibold">No audit events</div>
+        <div class="small text-body-secondary">Run <code>flask seed-demo</code> and interact with the app to generate logs.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

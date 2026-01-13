@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cloudledger}
+      POSTGRES_USER: ${POSTGRES_USER:-cloudledger}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cloudledger}
+    ports:
+      - "5432:5432"
+    volumes:
+      - cloudledger_db:/var/lib/postgresql/data
+
+  app:
+    build: .
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      APP_VERSION: ${APP_VERSION:-0.9.0-mvp}
+      CLOUD_REGION: ${CLOUD_REGION:-eu-central}
+      CLOUD_PROVIDER: ${CLOUD_PROVIDER:-VPS}
+      CLOUD_SYNC_ENABLED: ${CLOUD_SYNC_ENABLED:-true}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-cloudledger}:${POSTGRES_PASSWORD:-cloudledger}@db:5432/${POSTGRES_DB:-cloudledger}
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+
+volumes:
+  cloudledger_db:

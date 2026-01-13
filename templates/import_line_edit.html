@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="fw-semibold">Редактирование предложения</div>
+            <div class="small text-body-secondary">
+              Банковская строка №{{ line.id }} · Выписка №{{ statement.id }}
+            </div>
+          </div>
+          <span class="badge bg-secondary-subtle text-secondary-emphasis">Авто-классификация</span>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="mb-3">
+          <div class="small text-body-secondary">Исходные данные</div>
+          <div class="fw-semibold">{{ line.counterparty_name or "—" }}</div>
+          <div class="text-body-secondary">{{ line.description }}</div>
+          <div class="mt-2">
+            <span class="badge {{ 'text-bg-success' if line.amount >= 0 else 'text-bg-danger' }}">
+              {{ "%.2f"|format(line.amount) }}
+            </span>
+            <span class="badge text-bg-light text-dark">
+              {{ line.date.strftime("%Y-%m-%d") }}
+            </span>
+          </div>
+        </div>
+
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label">{{ form.proposed_debit.label.text }}</label>
+              {{ form.proposed_debit(class="form-select") }}
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">{{ form.proposed_credit.label.text }}</label>
+              {{ form.proposed_credit(class="form-select") }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">{{ form.proposed_category.label.text }}</label>
+              {{ form.proposed_category(class="form-control", placeholder="например, Аренда офиса") }}
+            </div>
+          </div>
+
+          <div class="mt-3 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-save me-1"></i>{{ form.submit.label.text }}
+            </button>
+            <a class="btn btn-outline-secondary"
+               href="{{ url_for('main.import_review', statement_id=statement.id) }}">
+              <i class="bi bi-arrow-left me-1"></i>Назад к проверке
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold">Подсказки</div>
+        <div class="small text-body-secondary mt-2">
+        </div>
+        <hr class="my-3">
+        <div class="small text-body-secondary">
+          После подтверждения строка формирует бухгалтерскую проводку
+          (двойная запись) и отображается в Журнале и Отчётах.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

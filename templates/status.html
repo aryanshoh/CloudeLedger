@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="fw-semibold">Статус сервиса</div>
+            <div class="small text-body-secondary">Панель состояния облачного сервиса</div>
+          </div>
+          <span class="badge rounded-pill text-bg-success">
+            <i class="bi bi-check2-circle me-1"></i>Работает
+          </span>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="row g-3">
+          <div class="col-6 col-md-4">
+            <div class="small text-body-secondary">Время работы</div>
+            <div class="h5 mb-0">{{ service.uptime }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="small text-body-secondary">Регион</div>
+            <div class="h5 mb-0">{{ service.region }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="small text-body-secondary">Провайдер</div>
+            <div class="h5 mb-0">{{ service.provider }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="small text-body-secondary">Версия</div>
+            <div class="h5 mb-0">{{ service.version }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="small text-body-secondary">База данных</div>
+            {% if service.db_ok %}
+              <div class="h5 mb-0 text-success">
+                <i class="bi bi-plug me-1"></i>Подключена
+              </div>
+            {% else %}
+              <div class="h5 mb-0 text-danger">
+                <i class="bi bi-x-circle me-1"></i>Недоступна
+              </div>
+            {% endif %}
+            <div class="small text-body-secondary">
+              Задержка: {{ service.latency_ms if service.latency_ms is not none else "—" }} мс
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="small text-body-secondary">Последнее резервное копирование</div>
+            <div class="h5 mb-0">
+              {{ service.last_backup.strftime("%Y-%m-%d %H:%M UTC") }}
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="fw-semibold">Синхронизация с облаком</div>
+            <div class="small text-body-secondary">Фоновая синхронизация данных</div>
+          </div>
+          <span class="badge text-bg-success">Включена</span>
+        </div>
+        <div class="small text-body-secondary mt-2">
+          Последняя синхронизация:
+          <span class="text-body">{{ service.cloud_sync.last_sync.strftime("%Y-%m-%d %H:%M UTC") }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold">Параметры среды выполнения</div>
+        <div class="small text-body-secondary mb-3">
+          Текущая конфигурация серверной части
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <tbody>
+              <tr>
+                <td class="text-body-secondary">Среда</td>
+                <td class="fw-semibold">Production</td>
+              </tr>
+              <tr>
+                <td class="text-body-secondary">TLS</td>
+                <td class="fw-semibold">Включён</td>
+              </tr>
+              <tr>
+                <td class="text-body-secondary">CSRF-защита</td>
+                <td class="fw-semibold">Активна</td>
+              </tr>
+              <tr>
+                <td class="text-body-secondary">Сессии</td>
+                <td class="fw-semibold">Защищённые cookies</td>
+              </tr>
+              <tr>
+                <td class="text-body-secondary">База данных</td>
+                <td class="fw-semibold">PostgreSQL</td>
+              </tr>
+              <tr>
+                <td class="text-body-secondary">Развёртывание</td>
+                <td class="fw-semibold">Docker · VPS</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr class="my-3">
+        <a class="btn btn-outline-secondary w-100" href="{{ url_for('main.organizations') }}">
+          <i class="bi bi-building-gear me-1"></i>Настройки организации
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
